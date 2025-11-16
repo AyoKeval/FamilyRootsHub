@@ -1,0 +1,298 @@
+<!-- APPLICATION/VIEWS/familytree/view_branch.php -->
+
+<div class="container">
+    <h1><?php echo $branch['branch_name']; ?></h1>
+    <p><?php echo $branch['description']; ?></p>
+    
+    <div class="branch-container">
+        <?php foreach ($generations as $gen_num => $members): ?>
+            <div class="generation" data-generation="<?php echo $gen_num; ?>">
+                <h3>Generation <?php echo $gen_num; ?></h3>
+                
+                <div class="members-grid">
+                    <?php foreach ($members as $member): ?>
+                        <div class="member-card">
+                            <div class="member-info">
+                                <h4>
+                                    <a href="<?php echo base_url('familytree/view_member/' . $member['member_id']); ?>">
+                                        <?php echo $member['name']; ?>
+                                    </a>
+                                </h4>
+                                <p><strong>Gender:</strong> <?php echo ucfirst($member['gender']); ?></p>
+                                <p><strong>Occupation:</strong> <?php echo $member['occupation'] ?? 'N/A'; ?></p>
+                            </div>
+                            
+                            <div class="member-actions">
+                                <a href="<?php echo base_url('familytree/view_member/' . $member['member_id']); ?>" 
+                                   class="btn btn-sm btn-info">View</a>
+                                <a href="<?php echo base_url('familytree/edit_member/' . $member['member_id']); ?>" 
+                                   class="btn btn-sm btn-warning">Edit</a>
+                            </div>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+        <?php endforeach; ?>
+    </div>
+</div>
+
+<style>
+    .branch-container {
+        margin: 20px 0;
+    }
+    
+    .generation {
+        margin: 30px 0;
+        padding: 20px;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        background: #f9f9f9;
+    }
+    
+    .members-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 15px;
+        margin-top: 15px;
+    }
+    
+    .member-card {
+        background: white;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        padding: 15px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        transition: transform 0.2s;
+    }
+    
+    .member-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+    }
+    
+    .member-info h4 {
+        margin: 0 0 10px 0;
+        color: #333;
+    }
+    
+    .member-info p {
+        margin: 5px 0;
+        font-size: 14px;
+        color: #666;
+    }
+    
+    .member-actions {
+        margin-top: 10px;
+        text-align: right;
+    }
+    
+    .btn {
+        padding: 5px 10px;
+        margin: 0 5px;
+        text-decoration: none;
+        border-radius: 3px;
+        font-size: 12px;
+        display: inline-block;
+    }
+    
+    .btn-info {
+        background: #17a2b8;
+        color: white;
+    }
+    
+    .btn-warning {
+        background: #ffc107;
+        color: black;
+    }
+</style>
+
+<!-- ============================================ -->
+<!-- APPLICATION/VIEWS/familytree/view_member.php -->
+<!-- ============================================ -->
+
+<div class="container">
+    <div class="member-detail">
+        <h1><?php echo $member['name']; ?></h1>
+        
+        <div class="member-info-section">
+            <h3>Personal Information</h3>
+            <table class="info-table">
+                <tr>
+                    <td><strong>Gender:</strong></td>
+                    <td><?php echo ucfirst($member['gender']); ?></td>
+                </tr>
+                <tr>
+                    <td><strong>Date of Birth:</strong></td>
+                    <td><?php echo $member['date_of_birth'] ?? 'N/A'; ?></td>
+                </tr>
+                <tr>
+                    <td><strong>Occupation:</strong></td>
+                    <td><?php echo $member['occupation'] ?? 'N/A'; ?></td>
+                </tr>
+                <tr>
+                    <td><strong>Phone:</strong></td>
+                    <td><?php echo $member['phone'] ?? 'N/A'; ?></td>
+                </tr>
+                <tr>
+                    <td><strong>Email:</strong></td>
+                    <td><?php echo $member['email'] ?? 'N/A'; ?></td>
+                </tr>
+            </table>
+        </div>
+        
+        <!-- Parents Section -->
+        <?php if (!empty($parents)): ?>
+            <div class="relations-section">
+                <h3>Parents</h3>
+                <div class="relations-list">
+                    <?php if (isset($parents['father'])): ?>
+                        <div class="relation-item">
+                            <strong>Father:</strong>
+                            <a href="<?php echo base_url('familytree/view_member/' . $parents['father']['id']); ?>">
+                                <?php echo $parents['father']['name']; ?>
+                            </a>
+                        </div>
+                    <?php endif; ?>
+                    
+                    <?php if (isset($parents['mother'])): ?>
+                        <div class="relation-item">
+                            <strong>Mother:</strong>
+                            <a href="<?php echo base_url('familytree/view_member/' . $parents['mother']['id']); ?>">
+                                <?php echo $parents['mother']['name']; ?>
+                            </a>
+                        </div>
+                    <?php endif; ?>
+                </div>
+            </div>
+        <?php endif; ?>
+        
+        <!-- Siblings Section -->
+        <?php if (!empty($siblings)): ?>
+            <div class="relations-section">
+                <h3>Siblings</h3>
+                <div class="relations-list">
+                    <?php foreach ($siblings as $sibling): ?>
+                        <div class="relation-item">
+                            <a href="<?php echo base_url('familytree/view_member/' . $sibling['id']); ?>">
+                                <?php echo $sibling['name']; ?> (<?php echo ucfirst($sibling['gender']); ?>)
+                            </a>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+        <?php endif; ?>
+        
+        <!-- Children Section -->
+        <?php if (!empty($children)): ?>
+            <div class="relations-section">
+                <h3>Children (<?php echo count($children); ?>)</h3>
+                <div class="relations-list">
+                    <?php foreach ($children as $child): ?>
+                        <div class="relation-item">
+                            <a href="<?php echo base_url('familytree/view_member/' . $child['id']); ?>">
+                                <?php echo $child['name']; ?> (<?php echo ucfirst($child['gender']); ?>)
+                            </a>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+        <?php endif; ?>
+        
+        <div class="actions">
+            <a href="<?php echo base_url('familytree/edit_member/' . $member['id']); ?>" 
+               class="btn btn-primary">Edit</a>
+            <a href="<?php echo base_url('familytree/add_member?father_id=' . $member['id']); ?>" 
+               class="btn btn-success">Add Child</a>
+            <a href="<?php echo base_url('familytree/view_lineage/' . $member['id']); ?>" 
+               class="btn btn-info">View Full Lineage</a>
+        </div>
+    </div>
+</div>
+
+<style>
+    .member-detail {
+        max-width: 800px;
+        margin: 20px auto;
+    }
+    
+    .info-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 15px 0;
+    }
+    
+    .info-table td {
+        padding: 10px;
+        border-bottom: 1px solid #ddd;
+    }
+    
+    .info-table td:first-child {
+        width: 30%;
+        font-weight: bold;
+        background: #f5f5f5;
+    }
+    
+    .relations-section {
+        margin: 30px 0;
+        padding: 20px;
+        background: #f9f9f9;
+        border-radius: 5px;
+    }
+    
+    .relations-list {
+        margin-top: 15px;
+    }
+    
+    .relation-item {
+        padding: 10px;
+        margin: 5px 0;
+        background: white;
+        border-left: 4px solid #007bff;
+        border-radius: 3px;
+    }
+    
+    .relation-item a {
+        color: #007bff;
+        text-decoration: none;
+    }
+    
+    .relation-item a:hover {
+        text-decoration: underline;
+    }
+    
+    .actions {
+        margin-top: 30px;
+        text-align: center;
+    }
+    
+    .btn {
+        display: inline-block;
+        padding: 10px 20px;
+        margin: 5px;
+        background: #007bff;
+        color: white;
+        text-decoration: none;
+        border-radius: 5px;
+        transition: background 0.3s;
+    }
+    
+    .btn:hover {
+        background: #0056b3;
+    }
+    
+    .btn-success {
+        background: #28a745;
+    }
+    
+    .btn-success:hover {
+        background: #218838;
+    }
+    
+    .btn-info {
+        background: #17a2b8;
+    }
+    
+    .btn-info:hover {
+        background: #138496;
+    }
+</style>
