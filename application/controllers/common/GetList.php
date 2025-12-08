@@ -6,6 +6,11 @@ class GetList extends MY_Controller
     public function get_branch_list()
     {
         $member_list = $this->db->query('SELECT fb.id AS branch_id, fb.branch_name, fm.name AS founder_name FROM tbl_family_branches fb LEFT JOIN tbl_family_members fm ON fm.id=fb.founder_id')->result_array();
+
+        foreach ($member_list as $key => $value) {
+            $member_list['' . $key . '']['founder_name'] = $member_list['' . $key . '']['founder_name'] == null ? "" : $member_list['' . $key . '']['founder_name'];
+        }
+
         $this->responce(200, 1, 'TXN', 'member list', $member_list);
     }
     public function get_member_list()
@@ -25,13 +30,14 @@ class GetList extends MY_Controller
         $this->responce(200, 1, 'TXN', 'father list', $father_list);
     }
 
-    public function get_filter_list(){
+    public function get_filter_list()
+    {
 
         $type = $_GET['type'] ?? "";
         if ($type != "") {
-            if($type == 'family'){
+            if ($type == 'family') {
                 $family_list = $this->db->query('SELECT id AS family_id FROM tbl_family_branches ORDER BY id ASC')->result_array();
-            } else if($type == 'founder'){
+            } else if ($type == 'founder') {
                 $family_list = $this->db->query('SELECT fb.id AS family_id, fb.branch_name AS family_name, fb.founder_id AS founder_id, fm.name AS founder_name FROM tbl_family_branches fb LEFT JOIN tbl_family_members fm ON fm.id=fb.founder_id')->result_array();
             } else {
                 $this->responce(400, 0, 'ERR', 'Invalid type parameter');

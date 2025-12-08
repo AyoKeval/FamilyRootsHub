@@ -74,7 +74,7 @@ class PreReleaseSuffix {
         $this->value = $matches[2];
 
         if ($matches[3] !== '') {
-            $this->number = (int)$matches[3];
+            $this->number = (int) $matches[3];
         }
 
         $this->valueScore = $this->mapValueToScore($matches[2]);

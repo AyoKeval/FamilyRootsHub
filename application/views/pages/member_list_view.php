@@ -27,7 +27,7 @@
 <link href="assets/vendors/choices/choices.min.css" rel="stylesheet">
 <link href="assets/vendors/flatpickr/flatpickr.min.css" rel="stylesheet">
 
-<div class="container-fluid flex-grow-1 px-0">
+<div class="container-fluid px-0 mb-4">
     <div class="card">
         <div class="card-header">
             <div class="d-flex gap-3 flex-column flex-md-row align-items-center justify-content-between">
@@ -56,7 +56,7 @@
                         <option value="25">25</option>
                         <option value="50">50</option>
                     </select>
-                    <button class="btn btn-primary" style="white-space: nowrap;" onclick="edit_item('0','','','','','','','','','','','','','','','','','')">+ Add Member</button>
+                    <button class="btn btn-primary" style="white-space: nowrap;" onclick="edit_item(0,'','','','','','','','','','','','','','','','','')">+ Add Member</button>
                 </div>
             </div>
         </div>
@@ -270,7 +270,10 @@
             success: function(response) {
                 var resp = JSON.parse(response);
                 if (resp.statuscode == "TXN") {
-                    location.reload();
+                    toastify(resp.statuscode, resp.message, 2000);
+                    setTimeout(function() {
+                        location.reload();
+                    }, 2000);
                 }
             }
         })
@@ -282,8 +285,7 @@
             $('#ItemOffcanvasTitle').html('Edit Member');
             $('#item_id').val(id);
             $('#item_branch_id').val(branch_id);
-            if(branch_id != ""){
-
+            if (branch_id != "") {
                 fetch_father(branch_id, father_id)
             }
             $('#item_name').val(name);
@@ -305,7 +307,7 @@
         } else {
             $('#ItemOffcanvasTitle').html('Add Member');
             $('#add_item_form').find('input, textarea, select').val('');
-            $('#item_id').val("0");
+            $('#item_id').val(0);
         }
 
         $('#AddItemOffcanvas').offcanvas('show');
@@ -329,8 +331,9 @@
         let formData = new FormData();
         formData.append('id', $('#item_id').val());
         formData.append('branch_id', $('#item_branch_id').val());
+        formData.append('father_id', $('#item_father_id').val());
         formData.append('name', $('#item_name').val());
-        formData.append('last_name', $('#item_last_name').val());
+        formData.append('last_name', "ખાંદળા");
         formData.append('relationship', $('#item_relationship').val());
         formData.append('mobile_no', $('#item_mobile_no').val());
         formData.append('email', $('#item_email').val());
@@ -361,12 +364,16 @@
             try {
                 let resp = JSON.parse(response);
                 if (resp.statuscode == "TXN") {
+                    toastify(resp.statuscode, resp.message, 2000);
                     $('#AddItemOffcanvas').offcanvas('hide');
                     // location.reload();
                     fetch_items(1, $('#item_filter_by').val());
+                } else {
+                    toastify(resp.statuscode, resp.message, 2000);
                 }
             } catch (err) {
                 console.error('internal server error', err);
+                toastify("ERR", "internal server error", 2000);
             }
 
         }).catch((error) => {
@@ -391,10 +398,14 @@
                 let resp = JSON.parse(response);
                 if (resp.statuscode == "TXN") {
                     $('#deleteModal').modal('hide');
-                    location.reload();
+                    toastify(resp.statuscode, resp.message, 2000);
+                    setTimeout(function() {
+                        location.reload();
+                    }, 2000);
                 }
             } catch (err) {
                 console.error('internal server error', err);
+                toastify("ERR", 'internal server error', 2000);
             }
 
         }).catch((error) => {
@@ -439,9 +450,9 @@
                 if (resp.status === 1 && resp.data.length > 0) {
                     let item_options = `<option value="">-- Select Father --</option>`;
                     resp.data.forEach((item) => {
-                        if(father_id != "" && father_id == item.father_id){
+                        if (father_id != "" && father_id == item.father_id) {
                             item_options += `<option value="${item.father_id}" selected>${item.name} ${item.father_name != 'unknown' ? item.father_name : ''} ${item.last_name}</option>`;
-                        }else{
+                        } else {
                             item_options += `<option value="${item.father_id}">${item.name} ${item.father_name != 'unknown' ? item.father_name : ''} ${item.last_name}</option>`;
                         }
 
@@ -557,6 +568,7 @@
                 $('#pagination').html(resp.pagination);
             } catch (err) {
                 console.error('internal server error', err);
+                toastify('ERR', 'internal server error', 2000);
             }
 
         }).catch((error) => {
@@ -607,7 +619,7 @@
                     </td>
                     ${isFirstRow ? `
                     <td rowspan="${totalMembers}">
-                        <div>Family No.<br /><strong>${branch_id}</strong></div>
+                        <div>કુટુંબ<br /><strong>${branch_id}</strong></div>
                         <div class="profile-name">${founder_name}</div>
                         <a class="btn btn-primary" target="_block" type="button" href="user/member?id=${branch_id}&token=${branch_token}"><span class="fas fa-share" data-feather=""></span></i> Share</a>
                         

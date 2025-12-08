@@ -12,7 +12,7 @@ class MemberController extends CI_Controller
 	public function index()
 	{
 
-		$get_item = $this->db->query('SELECT fb.*, fm.name AS founder_name, CONCAT(?, fm.profile_image) AS founder_image FROM tbl_family_branches fb LEFT JOIN tbl_family_members fm ON fm.id = fb.founder_id',[base_url()]);
+		$get_item = $this->db->query('SELECT fb.*, fm.name AS founder_name, CONCAT(?, fm.profile_image) AS founder_image FROM tbl_family_branches fb LEFT JOIN tbl_family_members fm ON fm.id = fb.founder_id', [base_url()]);
 
 		$member_list = $get_item->result_array();
 
@@ -28,40 +28,29 @@ class MemberController extends CI_Controller
 
 	public function search_item()
 	{
-		$page = (int)$_POST['page'];
-		$limit = (int)$_POST['limit'];
-		$offset = ($page - 1) * $limit;
+		$post = json_decode(file_get_contents('php://input'), true);
 
-		$item_to_search = isset($_POST['search_item']) ? trim($_POST['search_item']) : '';
+		$page = (int)($post['page'] ?? 1);
+		$limit = (int)($post['limit'] ?? 10);
+		$offset = ($page - 1) * $limit;
+		$family_id = (int)($post['family_id'] ?? 0);
+		$item_to_search = isset($post['search_item']) ? trim($post['search_item']) : '';
 
 		// Build the query based on search parameter
-		if (!empty($item_to_search)) {
+		if (!empty($item_to_search) || $family_id != 0) {
 			$search_param = "%$item_to_search%";
-			// Get total count for pagination
-			$count_query = $this->db->query(
-				'SELECT COUNT(*) as total 
-                FROM tbl_users u 
-                LEFT JOIN tbl_doctor d ON d.doc_id = u.user_id 
-                WHERE d.firstname LIKE ? OR d.lastname LIKE ? OR d.doc_id LIKE ? OR d.degree LIKE ? AND u.usertype_name=? AND u.is_del=?',
-				[$search_param, "doctor", "no"]
-			);
+			// Get total count without search
+			$count_query = $this->db->query('SELECT COUNT(*) as total FROM tbl_family_branches');
 			$_total_records = $count_query->row()->total;
 
-			// Get paginated results
-			$get_item = $this->db->query(
-				'SELECT 
-                u.user_id, u.avatar, u.appointment_enable, u.status, u.parentid, u.emailid, u.mobile_no, u.birthdate, u.gender, u.state_id, u.city_id, u.pincode, u.address,
-                d.doc_id, d.doc_info_id, d.firstname, d.lastname, d.degree, d.specialization_id, d.specialization_name, d.experience, d.description,
-                (SELECT GROUP_CONCAT(name SEPARATOR ", ") FROM tbl_degree WHERE FIND_IN_SET(id, d.degree)) AS degree_name, 
-                s.state_name, c.city_name
-                FROM tbl_users u 
-                LEFT JOIN tbl_doctor d ON d.doc_id = u.user_id 
-                LEFT JOIN tbl_state s ON s.state_id = u.state_id
-                LEFT JOIN tbl_city c ON c.city_id = u.city_id
-                WHERE u.usertype_name=? AND is_del=?
-                ORDER BY d.firstname ASC LIMIT ?,?',
-				["doctor", "no", $offset, $limit]
-			);
+			// Get all results paginated
+			$get_item = $this->db->query('SELECT 
+				fb.*, fm.name AS founder_name, fm.profile_image AS founder_image
+				FROM tbl_family_branches fb
+				LEFT JOIN tbl_family_members fm ON fm.id = fb.founder_id
+				WHERE fb.id=?
+				LIMIT ?, ?
+			', [$family_id, $offset, $limit]);
 		} else {
 			// Get total count without search
 			$count_query = $this->db->query('SELECT COUNT(*) as total FROM tbl_family_branches');
@@ -80,7 +69,7 @@ class MemberController extends CI_Controller
 
 		foreach ($member_list as $key => $member) {
 			$main_member_id = $member['id'];
-			$members_query = $this->db->query('SELECT * FROM tbl_family_members WHERE branch_id=?', [$main_member_id]);
+			$members_query = $this->db->query('SELECT * FROM tbl_family_members WHERE branch_id=? ORDER BY dob ASC', [$main_member_id]);
 
 			// print_r($members_query->result_array());
 

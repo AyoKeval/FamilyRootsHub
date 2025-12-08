@@ -21,7 +21,7 @@ class ManifestLoader {
         } catch (Exception $e) {
             throw new ManifestLoaderException(
                 sprintf('Loading %s failed.', $filename),
-                (int)$e->getCode(),
+                (int) $e->getCode(),
                 $e
             );
         }
@@ -39,7 +39,7 @@ class ManifestLoader {
         } catch (Exception $e) {
             throw new ManifestLoaderException(
                 'Processing string failed',
-                (int)$e->getCode(),
+                (int) $e->getCode(),
                 $e
             );
         }

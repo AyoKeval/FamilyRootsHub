@@ -91,9 +91,10 @@
                     $('#invalid-password').css('display', 'none');
                     $('#invalid-role').text('');
                     $('#invalid-role').css('display', 'none');
+                    toastify(resp.statuscode, resp.message, 2000);
                     setTimeout(function() {
                         window.location.href = resp.data.url;
-                    }, 2000);
+                    }, 100);
                 } else if (resp.statuscode == "ERR") {
                     for (const [key, value] of Object.entries(resp.data)) {
                         $('#invalid-' + key).text(value);
@@ -101,11 +102,13 @@
                     }
                 } else {
                     console.err(response);
+                    toastify('ERR', 'Undefiend statuscode', 2000);
                 }
 
             },
             error: function() {
                 console.log("Error in AJAX");
+                toastify("ERR", "Error in AJAX", 2000);
             }
         });
     }

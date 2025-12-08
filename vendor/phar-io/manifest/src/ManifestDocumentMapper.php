@@ -34,7 +34,7 @@ class ManifestDocumentMapper {
                 $bundledComponents
             );
         } catch (Throwable $e) {
-            throw new ManifestDocumentMapperException($e->getMessage(), (int)$e->getCode(), $e);
+            throw new ManifestDocumentMapperException($e->getMessage(), (int) $e->getCode(), $e);
         }
     }
 
@@ -87,7 +87,7 @@ class ManifestDocumentMapper {
         } catch (VersionException $e) {
             throw new ManifestDocumentMapperException(
                 sprintf('Unsupported version constraint - %s', $e->getMessage()),
-                (int)$e->getCode(),
+                (int) $e->getCode(),
                 $e
             );
         }
@@ -143,7 +143,7 @@ class ManifestDocumentMapper {
         } catch (VersionException $e) {
             throw new ManifestDocumentMapperException(
                 sprintf('Unsupported version constraint - %s', $e->getMessage()),
-                (int)$e->getCode(),
+                (int) $e->getCode(),
                 $e
             );
         }

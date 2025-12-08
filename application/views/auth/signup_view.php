@@ -129,8 +129,8 @@
                 var resp = JSON.parse(response);
 
                 if (resp.statuscode == "TXN") {
+                    toastify(resp.statuscode, resp.message, 2000);
                     var username = resp.data.username ?? "";
-                    console.log(username);
                     setTimeout(function() {
                         if (username != "") {
                             window.location.href = "login/" + username;
@@ -146,11 +146,13 @@
                     }
                 } else {
                     console.err(response);
+                    toastify('ERR', 'Undefiend statuscode', 2000);
                 }
 
             },
             error: function() {
                 console.log("Error in AJAX");
+                toastify("ERR", "Error in AJAX", 2000);
             }
         });
     }

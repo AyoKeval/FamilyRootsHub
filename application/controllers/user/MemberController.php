@@ -100,7 +100,7 @@ class MemberController extends MY_Controller
 
 		foreach ($member_list as $key => $member) {
 			$main_member_id = $member['id'];
-			$members_query = $this->db->query('SELECT * FROM tbl_family_members WHERE branch_id=?', [$main_member_id]);
+			$members_query = $this->db->query('SELECT * FROM tbl_family_members WHERE branch_id=? ORDER BY dob ASC', [$main_member_id]);
 
 			// print_r($members_query->result_array());
 
@@ -138,7 +138,7 @@ class MemberController extends MY_Controller
 			echo json_encode(["status" => 1, "statuscode" => "TXN", "message" => "Member found", "data" => $get_item]);
 			exit;
 		} else {
-			echo json_encode(["status" => 0, "statuscode" => "ERR", "message" => "Member id is required", "data"=> ""]);
+			echo json_encode(["status" => 0, "statuscode" => "ERR", "message" => "Member id is required", "data" => ""]);
 			exit;
 		}
 	}
@@ -183,20 +183,24 @@ class MemberController extends MY_Controller
 	public function store()
 	{
 		$requered_fields = ['id', 'branch_id', 'father_id', 'name', 'last_name', 'relationship', 'mobile_no', 'email', 'gender', 'dob', 'study', 'marital_status', 'spouse', 'marriage_date', 'divorce_date', 'profession', 'blood_group', 'address', 'description', 'image_change'];
-		$not_requered_fields = ['study', 'marital_status', 'spouse', 'marriage_date', 'divorce_date', 'profession', 'blood_group', 'description'];
+		$not_requered_fields = ['id', 'father_id', 'study', 'marital_status', 'spouse', 'marriage_date', 'divorce_date', 'profession', 'blood_group', 'description'];
 		$empty_fields = [];
+		$missing_fields = [];
+		$empty2_fields = [];
 
 		foreach ($requered_fields as $field) {
 			if (!isset($_POST[$field])) {
 				$empty_fields[] = $field;
+				$missing_fields[] = $field;
 			}
 			if (empty($_POST[$field]) && !in_array($field, $not_requered_fields)) {
 				$empty_fields[] = $field;
+				$empty2_fields[] = $field;
 			}
 		}
 
 		if (!empty($empty_fields)) {
-			echo json_encode(["status" => 0, "statuscode" => "ERR", "message" => "The following required fields are missing or empty: " . implode(', ', $empty_fields)]);
+			echo json_encode(["status" => 0, "statuscode" => "ERR", "message" => "The following required fields are missing or empty: " . implode(', ', $empty_fields), "missing_fields" => $missing_fields, "empty_fields" => $empty2_fields, "post_data" => $_POST]);
 			exit;
 		}
 

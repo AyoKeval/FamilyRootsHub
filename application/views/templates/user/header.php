@@ -44,6 +44,11 @@ defined('BASEPATH') or exit('No direct script access allowed');
   <link href="assets/css/user.min.css" type="text/css" rel="stylesheet">
 
   <script src="assets/vendors/jquery/jquery.min.js"></script>
+
+  <!-- Toastify -->
+  <link href="assets/vendors/toastify/toastify.min.css" type="text/css" rel="stylesheet">
+  <script src="assets/vendors/toastify/toastify.js"></script>
+
 </head>
 
 <style>
@@ -166,6 +171,32 @@ defined('BASEPATH') or exit('No direct script access allowed');
       document.getElementById('modalImage').src = imageUrl;
       var modal = new bootstrap.Modal(document.getElementById('imageViewModal'));
       modal.show();
+    }
+
+    function toastify(statuscode, message, duration = 1000) {
+      let bgColor = "#333"; // Default
+
+      if (statuscode.toLowerCase() == "txn") {
+        bgColor = "#4CAF50";
+      } else if (statuscode.toLowerCase() == "err") {
+        bgColor = "#FF3E3E";
+      } else {
+        bgColor = "#FFA500";
+      }
+
+      Toastify({
+        text: message,
+        duration: duration,
+        close: true,
+        gravity: "top",
+        position: "right",
+        stopOnFocus: true,
+        style: {
+          background: bgColor,
+          color: "#fff",
+          fontWeight: "bold"
+        }
+      }).showToast();
     }
   </script>
 

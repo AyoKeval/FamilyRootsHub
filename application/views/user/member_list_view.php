@@ -22,17 +22,51 @@
         margin: 4px 0;
         border-radius: 8px;
     }
+
+    .highlight-self {
+        background-color: #5a67d845;
+        transition: background-color 0.5s ease;
+    }
+
+    .highlight-child {
+        background-color: #4FD1C545;
+        transition: background-color 0.5s ease;
+    }
+
+    .highlight-legend {
+        font-size: 14px;
+        margin-bottom: 10px;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+    }
+
+    .legend-box {
+        width: 18px;
+        height: 18px;
+        display: inline-block;
+        border-radius: 4px;
+    }
+
+    /* Match your highlight colors */
+    .legend-box.parent {
+        background-color: #5a67d845;
+    }
+
+    .legend-box.child {
+        background-color: #4FD1C545;
+    }
 </style>
 
 <link href="assets/vendors/choices/choices.min.css" rel="stylesheet">
 <link href="assets/vendors/flatpickr/flatpickr.min.css" rel="stylesheet">
 
-<div class="container-fluid flex-grow-1 pb-4">
+<div class="container-fluid px-0 mb-4">
     <div class="card">
         <div class="card-header">
             <div class="d-flex gap-3 flex-column flex-md-row align-items-center justify-content-between">
-                <h4 class="mb-0">Family Member List</h4>
-                <a href="user/member/add?id=<?php echo $branch_id; ?>&item_id=0&token=<?php echo $branch_token ?>" class="btn btn-primary">Add</a>
+                <h4 class="mb-0">કુટુંબના સભ્યોની સૂચિ</h4>
+                <a href="user/member/add?id=<?php echo $branch_id; ?>&item_id=0&token=<?php echo $branch_token ?>" class="btn btn-primary">કુટુંબના સભ્યને ઉમેરો</a>
             </div>
         </div>
         <div class="card-body py-0">
@@ -40,17 +74,17 @@
                 <table class="table table-bordered">
                     <thead style="white-space: nowrap;">
                         <tr class="table-dark">
-                            <th class="fw-bold">Action</th>
-                            <th class="fw-bold">Id</th>
-                            <th class="fw-bold">Name</th>
-                            <th class="fw-bold">Relationship</th>
-                            <th class="fw-bold">Date Of Birth</th>
-                            <th class="fw-bold">Age</th>
-                            <th class="fw-bold">Study</th>
-                            <th class="fw-bold">Marital status</th>
-                            <th class="fw-bold">Profession</th>
-                            <th class="fw-bold">Blood Group</th>
-                            <th class="fw-bold">Address</th>
+                            <th class="fw-bold">ક્રિયા</th>
+                            <th class="fw-bold">આઈડી</th>
+                            <th class="fw-bold">નામ</th>
+                            <th class="fw-bold">સંબંધ</th>
+                            <th class="fw-bold">જન્મ તારીખ</th>
+                            <th class="fw-bold">ઉંમર</th>
+                            <th class="fw-bold">અભ્યાસ</th>
+                            <th class="fw-bold">વૈવાહિક સ્થિતિ</th>
+                            <th class="fw-bold">વ્યવસાય</th>
+                            <th class="fw-bold">બ્લડ ગ્રુપ</th>
+                            <th class="fw-bold">સરનામું</th>
                         </tr>
                     </thead>
                     <tbody style="white-space: nowrap;" id="item_list">
@@ -66,125 +100,14 @@
                 <div id="pagination"></div>
             </div>
         </div>
-    </div>
+        <div class="card-footer text-muted">
+            <div class="highlight-legend">
+                <span class="legend-box parent"></span> પિતા
+                <span class="legend-box child"></span> બાળકો
+            </div>
 
-    <!-- Offcanvas -->
-    <div class="offcanvas offcanvas-end" tabindex="-1" id="AddItemOffcanvas" aria-modal="true" role="dialog">
-        <!-- Offcanvas Header -->
-        <div class="offcanvas-header">
-            <h5 class="offcanvas-title"><span id="ItemOffcanvasTitle"></span></h5>
-            <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
         </div>
-        <!-- Offcanvas Body -->
-        <div class="offcanvas-body border-top">
-            <form id="add_item_form">
-                <input type="hidden" class="form-control" value="0" id="item_id" name="item_id">
-                <div class="mb-3">
-                    <label for="item_branch_id" class="form-label">Branch Name</label>
-                    <select class="form-select" id="item_branch_id" name="item_branch_id"></select>
-                </div>
-                <div class="mb-3">
-                    <label for="item_father_id" class="form-label">Father Name</label>
-                    <select class="form-select" id="item_father_id" name="item_father_id">
-                        <option value="">-- First Select Branch Name --</option>
-                    </select>
-                </div>
-                <div class="mb-3">
-                    <label for="item_name" class="form-label">Name <span class="text-denger">*</span></label>
-                    <input type="text" class="form-control" value="" id="item_name" name="item_name" placeholder="Name">
-                </div>
-                <div class="mb-3 d-none">
-                    <label for="item_last_name" class="form-label">Last Name <span class="text-denger">*</span></label>
-                    <input type="text" class="form-control" value="" id="item_last_name" name="item_last_name" placeholder="Surname">
-                </div>
-                <div class="mb-3">
-                    <label for="item_relationship" class="form-label">Relationship <span class="text-denger">*</span></label>
-                    <input type="text" class="form-control" value="" id="item_relationship" name="item_relationship" placeholder="Relationship">
-                </div>
-                <div class="mb-3">
-                    <label for="item_mobile_no" class="form-label">Mobile No</label>
-                    <input type="text" class="form-control int-input" value="" id="item_mobile_no" name="item_mobile_no" placeholder="9898989898" minlength="10" maxlength="10">
-                </div>
-                <div class="mb-3">
-                    <label for="item_email" class="form-label">Email</label>
-                    <input type="email" class="form-control" value="" id="item_email" name="item_email" placeholder="Email">
-                </div>
-                <div class="mb-3">
-                    <label for="item_gender" class="form-label">Gender</label>
-                    <select class="form-select" id="item_gender" name="item_gender">
-                        <option value="">-- Select Gender --</option>
-                        <option value="female">Female</option>
-                        <option value="male">Male</option>
-                    </select>
-                </div>
-                <div class="mb-3">
-                    <label for="imageInput" class="form-label">Image</label>
-                    <input class="form-control" type="file" id="imageInput" accept="image/*">
-                    <div class="preview d-flex" id="imagePreview">
-                        <span>No image selected</span>
-                    </div>
-                </div>
-                <div class="mb-3 flatpickr-input-container">
-                    <label for="item_dob" class="form-label">Date Of Birth</label>
-                    <input type="text" class="form-control datetimepicker" data-options='{"disableMobile":true}' value="" id="item_dob" name="item_dob" placeholder="Date Of Birth">
-                </div>
-                <div class="mb-3">
-                    <label for="item_study" class="form-label">Study</label>
-                    <input type="text" class="form-control" value="" id="item_study" name="item_study" placeholder="Study">
-                </div>
-                <div class="mb-3">
-                    <label for="item_marital_status" class="form-label">Marital status</label>
-                    <select class="form-select" id="item_marital_status" name="item_marital_status">
-                        <option value="single">Single</option>
-                        <option value="married">Married</option>
-                        <option value="divorced">Divorced</option>
-                        <option value="widowed">Widowed</option>
-                    </select>
-                </div>
-                <div class="mb-3" id="item_spouse_group" style="display:none;">
-                    <label for="item_spouse" class="form-label">Spouse</label>
-                    <input type="text" class="form-control" value="" id="item_spouse" name="item_spouse" placeholder="Spouse Name">
-                </div>
-                <div class="mb-3 flatpickr-input-container" id="item_marriage_date_group" style="display:none;">
-                    <label for="item_marriage_date" class="form-label">Date Of Marriage</label>
-                    <input type="text" class="form-control datetimepicker" data-options='{"disableMobile":true}' value="" id="item_marriage_date" name="item_marriage_date" placeholder="Date Of Marriage">
-                </div>
-                <div class="mb-3 flatpickr-input-container" id="item_divorce_date_group" style="display:none;">
-                    <label for="item_divorce_date" class="form-label">Date Of Divorce</label>
-                    <input type="text" class="form-control datetimepicker" data-options='{"disableMobile":true}' value="" id="item_divorce_date" name="item_divorce_date" placeholder="Date Of Divorce">
-                </div>
-                <div class="mb-3">
-                    <label for="item_profession" class="form-label">Profession</label>
-                    <input type="text" class="form-control" value="" id="item_profession" name="item_profession" placeholder="Profession">
-                </div>
-                <div class="mb-3">
-                    <label for="item_blood_group" class="form-label">Blood Group</label>
-                    <select class="form-select" id="item_blood_group" name="item_blood_group">
-                        <option value="">-- Select Blood Group --</option>
-                        <option value="A+">A+</option>
-                        <option value="A-">A-</option>
-                        <option value="B+">B+</option>
-                        <option value="B-">B-</option>
-                        <option value="AB+">AB+</option>
-                        <option value="AB-">AB-</option>
-                        <option value="O+">O+</option>
-                        <option value="O-">O-</option>
-                    </select>
-                </div>
-                <div class="mb-3">
-                    <label for="item_address" class="form-label">Address</label>
-                    <textarea class="form-control" id="item_address" name="item_address" placeholder="Address" rows="3"></textarea>
-                </div>
-                <div class="mb-3">
-                    <label for="item_description" class="form-label">Description</label>
-                    <textarea class="form-control" id="item_description" name="item_description" placeholder="Description" rows="3"></textarea>
-                </div>
-                <div class="mb-3">
-                    <button type="button" class="btn btn-primary btn-sm" onclick="store_item()">Save</button>
-                    <button type="button" class="btn btn-danger btn-sm" data-bs-dismiss="offcanvas" aria-label="Close">Back</button>
-                </div>
-            </form>
-        </div>
+
     </div>
 
     <!-- Modal -->
@@ -192,16 +115,16 @@
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="deleteModalLabel">Are you sure to delete <span id="delete_item_name"></span> ?</h5>
+                    <h5 class="modal-title" id="deleteModalLabel">શું તમે <span id="delete_item_name"></span>ને કાઢી નાખશો?</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <p>You won't be able to revert this!</p>
+                    <p>તમે આને પાછું ફેરવી શકશો નહીં!</p>
                     <input type="hidden" class="form-control" value="" id="delete_item_id" name="delete_item_id">
                 </div>
                 <div class="modal-footer gap-2">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                    <button type="button" class="btn btn-primary" onclick="delete_item()">Yes, delete it!</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">બંધ કરો</button>
+                    <button type="button" class="btn btn-primary" onclick="delete_item()">હા, કાઢી નાખો!</button>
                 </div>
             </div>
         </div>
@@ -218,22 +141,35 @@
 <script src="assets/vendors/flatpickr/flatpickr.min.js"></script>
 
 <script>
-    const input = document.getElementById('imageInput');
-    const preview = document.getElementById('imagePreview');
+    function addHoverEffect() {
+        document.querySelectorAll('tr[data-id]').forEach(row => {
 
-    input.addEventListener('change', function() {
-        const file = this.files[0];
-        if (file) {
-            const reader = new FileReader();
-            reader.addEventListener('load', function() {
-                preview.innerHTML = `<img src="${this.result}" class="imagePreview mt-3" alt="Image Preview">`;
+            row.addEventListener('mouseenter', () => {
+                const id = row.getAttribute('data-id');
+
+                // Highlight itself
+                row.classList.add('highlight-self');
+
+                // Highlight children
+                document.querySelectorAll(`tr[data-child-id="${id}"]`).forEach(childRow => {
+                    childRow.classList.add('highlight-child');
+                });
             });
-            reader.readAsDataURL(file);
-            imageChange = 'yes';
-        } else {
-            preview.innerHTML = `<span>No image selected</span>`;
-        }
-    });
+
+            row.addEventListener('mouseleave', () => {
+                const id = row.getAttribute('data-id');
+
+                // Remove highlight from itself
+                row.classList.remove('highlight-self');
+
+                // Remove highlight from children
+                document.querySelectorAll(`tr[data-child-id="${id}"]`).forEach(childRow => {
+                    childRow.classList.remove('highlight-child');
+                });
+            });
+
+        });
+    }
 </script>
 
 <script type="text/javascript">
@@ -254,14 +190,21 @@
                 let resp = JSON.parse(response);
                 if (resp.statuscode == "TXN") {
                     $('#deleteModal').modal('hide');
-                    location.reload();
+                    toastify(resp.statuscode, resp.message, 2000);
+                    setTimeout(function() {
+                        location.reload();
+                    }, 100);
+                } else {
+                    toastify(resp.statuscode, resp.message, 2000);
                 }
             } catch (err) {
                 console.error('internal server error', err);
+                toastify('ERR', 'internal server error', 2000);
             }
 
         }).catch((error) => {
             console.error('Error:', error);
+            toastify('ERR', error, 2000);
         });
     }
 
@@ -305,7 +248,6 @@
         item_list.empty();
 
         $.each(data, function(index, item) {
-            var totalMembers = item.member_list.length;
             var branch_id = item.id;
             var founder_name = item.founder_name;
             var founder_image = item.founder_image;
@@ -335,17 +277,17 @@
 
                 let age = item.is_alive === 'yes' ? calculateAge(item.dob) : (item.dod ? 'Dead' : '-');
 
-                var row = `<tr>
+                var row = `<tr data-id="${item.id}" data-child-id="${item.father_id}">
                     <td>
                         <a class="text-primary" type="button" href="user/member/add?id=<?php echo $branch_id; ?>&item_id=${item.id}&token=<?php echo $branch_token ?>"><span class="fas fa-edit" data-feather=""></span></i></a> | 
                         <a class="text-primary" type="button" onclick="delete_model(${item.id},'${item.name} ${item.last_name}')"><span class="fas fa-trash" data-feather="trash-2"></span></a>
                     </td>
                     ${isFirstRow ? `
-                    <td rowspan="${totalMembers}">
-                        <div>Family No.<br /><strong>${branch_id}</strong></div>
+                    <td>
+                        <div>કુટુંબ<br /><strong>${branch_id}</strong></div>
                         <div class="profile-name">${founder_name}</div>
                     </td>
-                    ` : ''}
+                    ` : '<td></td>'}
                     <td>${item.profile_image != "" ? 
                             `<img src="${item.profile_image}" class="profile-img" onclick="image_view(this.src)">` : 
                             ``
@@ -372,6 +314,8 @@
 
                 item_list.append(row);
             });
+
+            addHoverEffect();
         });
     }
 

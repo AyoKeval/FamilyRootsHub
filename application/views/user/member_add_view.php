@@ -27,12 +27,17 @@
 <link href="assets/vendors/choices/choices.min.css" rel="stylesheet">
 <link href="assets/vendors/flatpickr/flatpickr.min.css" rel="stylesheet">
 
-<div class="container-fluid flex-grow-1 pb-4">
+<div class="container-fluid px-0 mb-4">
     <div class="card">
-        <div class="card-header">
+        <div class="card-header mx-0">
             <div class="d-flex gap-3 flex-column flex-md-row align-items-center justify-content-between">
-                <h4 class="mb-0" id="ItemOffcanvasTitle">Add Family Member</h4>
-                <a href="user/member?id=<?php echo $branch_id; ?>&token=<?php echo $branch_token ?>" class="btn btn-danger">Back</a>
+                <h4 class="mb-0">
+                    <?php if ($member_id == 0) {
+                        echo "કુટુંબના સભ્યને ઉમેરો";
+                    } else {
+                        echo "કુટુંબના સભ્યને અપડેટ કરો";
+                    }  ?></h4>
+                <a href="user/member?id=<?php echo $branch_id; ?>&token=<?php echo $branch_token ?>" class="btn btn-danger">પાછળ</a>
             </div>
         </div>
         <div class="card-body">
@@ -40,87 +45,83 @@
             <form id="add_item_form" class="row">
                 <input type="hidden" class="form-control" value="0" id="item_id" name="item_id">
                 <div class="col-12 col-md-6 col-lg-4 mb-3">
-                    <label for="item_branch_id" class="form-label">Branch Name</label>
+                    <label for="item_branch_id" class="form-label">શાખાનું નામ</label>
                     <select class="form-select" id="item_branch_id" name="item_branch_id"></select>
                 </div>
                 <div class="col-12 col-md-6 col-lg-4 mb-3">
-                    <label for="item_father_id" class="form-label">Father Name</label>
+                    <label for="item_father_id" class="form-label">પિતાનું નામ</label>
                     <select class="form-select" id="item_father_id" name="item_father_id">
-                        <option value="">-- First Select Branch Name --</option>
+                        <option value="">-- પ્રથમ શાખાનું નામ પસંદ કરો --</option>
                     </select>
                 </div>
                 <div class="col-12 col-md-12 col-lg-4 mb-3">
-                    <label for="item_name" class="form-label">Name <span class="text-denger">*</span></label>
-                    <input type="text" class="form-control" value="" id="item_name" name="item_name" placeholder="Name">
-                </div>
-                <div class="col-12 col-md-6 col-lg-4 mb-3 d-none">
-                    <label for="item_last_name" class="form-label">Last Name <span class="text-denger">*</span></label>
-                    <input type="text" class="form-control" value="" id="item_last_name" name="item_last_name" placeholder="Surname">
+                    <label for="item_name" class="form-label">નામ <span class="text-denger">*</span></label>
+                    <input type="text" class="form-control" value="" id="item_name" name="item_name" placeholder="નામ">
                 </div>
                 <div class="col-12 col-md-6 col-lg-4 mb-3">
-                    <label for="item_relationship" class="form-label">Relationship <span class="text-denger">*</span></label>
-                    <input type="text" class="form-control" value="" id="item_relationship" name="item_relationship" placeholder="Relationship">
+                    <label for="item_relationship" class="form-label">સંબંધ <span class="text-denger">*</span></label>
+                    <input type="text" class="form-control" value="" id="item_relationship" name="item_relationship" placeholder="સંબંધ">
                 </div>
                 <div class="col-12 col-md-6 col-lg-4 mb-3">
-                    <label for="item_mobile_no" class="form-label">Mobile No</label>
+                    <label for="item_mobile_no" class="form-label">મોબાઈલ નંબર</label>
                     <input type="text" class="form-control int-input" value="" id="item_mobile_no" name="item_mobile_no" placeholder="9898989898" minlength="10" maxlength="10">
                 </div>
                 <div class="col-12 col-md-6 col-lg-4 mb-3">
-                    <label for="item_email" class="form-label">Email</label>
-                    <input type="email" class="form-control" value="" id="item_email" name="item_email" placeholder="Email">
+                    <label for="item_email" class="form-label">ઈમેલ</label>
+                    <input type="email" class="form-control" value="" id="item_email" name="item_email" placeholder="ઈમેલ">
                 </div>
                 <div class="col-12 col-md-6 col-lg-4 mb-3">
-                    <label for="item_gender" class="form-label">Gender</label>
+                    <label for="item_gender" class="form-label">જાતિ</label>
                     <select class="form-select" id="item_gender" name="item_gender">
-                        <option value="">-- Select Gender --</option>
-                        <option value="female">Female</option>
-                        <option value="male">Male</option>
+                        <option value="">-- જાતિ પસંદ કરો --</option>
+                        <option value="female">સ્ત્રી</option>
+                        <option value="male">પુરુષ</option>
                     </select>
                 </div>
                 <div class="col-12 col-md-6 col-lg-4 mb-3">
-                    <label for="imageInput" class="form-label">Image</label>
+                    <label for="imageInput" class="form-label">ફોટા</label>
                     <input class="form-control" type="file" id="imageInput" accept="image/*">
                     <div class="preview d-flex" id="imagePreview">
-                        <span>No image selected</span>
+                        <span>કોઈ ફોટા પસંદ કર્યા નથી</span>
                     </div>
                 </div>
                 <div class="col-12 col-md-6 col-lg-4 mb-3 flatpickr-input-container">
-                    <label for="item_dob" class="form-label">Date Of Birth</label>
-                    <input type="text" class="form-control datetimepicker" data-options='{"disableMobile":true}' value="" id="item_dob" name="item_dob" placeholder="Date Of Birth">
+                    <label for="item_dob" class="form-label">જન્મ તારીખ</label>
+                    <input type="text" class="form-control datetimepicker" data-options='{"disableMobile":true}' value="" id="item_dob" name="item_dob" placeholder="જન્મ તારીખ">
                 </div>
                 <div class="col-12 col-md-6 col-lg-4 mb-3">
-                    <label for="item_study" class="form-label">Study</label>
-                    <input type="text" class="form-control" value="" id="item_study" name="item_study" placeholder="Study">
+                    <label for="item_study" class="form-label">અભ્યાસ</label>
+                    <input type="text" class="form-control" value="" id="item_study" name="item_study" placeholder="અભ્યાસ">
                 </div>
                 <div class="col-12 col-md-6 col-lg-4 mb-3">
-                    <label for="item_marital_status" class="form-label">Marital status</label>
+                    <label for="item_marital_status" class="form-label">વૈવાહિક સ્થિતિ</label>
                     <select class="form-select" id="item_marital_status" name="item_marital_status">
-                        <option value="single">Single</option>
-                        <option value="married">Married</option>
-                        <option value="divorced">Divorced</option>
-                        <option value="widowed">Widowed</option>
+                        <option value="single">સિંગલ</option>
+                        <option value="married">લગ્ન કર્યા</option>
+                        <option value="divorced">છૂટાછેડા લીધા</option>
+                        <option value="widowed">વિધવા</option>
                     </select>
                 </div>
                 <div class="col-12 col-md-6 col-lg-4 mb-3" id="item_spouse_group" style="display:none;">
-                    <label for="item_spouse" class="form-label">Spouse</label>
-                    <input type="text" class="form-control" value="" id="item_spouse" name="item_spouse" placeholder="Spouse Name">
+                    <label for="item_spouse" class="form-label">જીવનસાથી</label>
+                    <input type="text" class="form-control" value="" id="item_spouse" name="item_spouse" placeholder="જીવનસાથી">
                 </div>
                 <div class="col-12 col-md-6 col-lg-4 mb-3 flatpickr-input-container" id="item_marriage_date_group" style="display:none;">
-                    <label for="item_marriage_date" class="form-label">Date Of Marriage</label>
-                    <input type="text" class="form-control datetimepicker" data-options='{"disableMobile":true}' value="" id="item_marriage_date" name="item_marriage_date" placeholder="Date Of Marriage">
+                    <label for="item_marriage_date" class="form-label">લગ્નની તારીખ</label>
+                    <input type="text" class="form-control datetimepicker" data-options='{"disableMobile":true}' value="" id="item_marriage_date" name="item_marriage_date" placeholder="લગ્નની તારીખ">
                 </div>
                 <div class="col-12 col-md-6 col-lg-4 mb-3 flatpickr-input-container" id="item_divorce_date_group" style="display:none;">
-                    <label for="item_divorce_date" class="form-label">Date Of Divorce</label>
-                    <input type="text" class="form-control datetimepicker" data-options='{"disableMobile":true}' value="" id="item_divorce_date" name="item_divorce_date" placeholder="Date Of Divorce">
+                    <label for="item_divorce_date" class="form-label">છૂટાછેડાની તારીખ</label>
+                    <input type="text" class="form-control datetimepicker" data-options='{"disableMobile":true}' value="" id="item_divorce_date" name="item_divorce_date" placeholder="છૂટાછેડાની તારીખ">
                 </div>
                 <div class="col-12 col-md-6 col-lg-4 mb-3">
-                    <label for="item_profession" class="form-label">Profession</label>
-                    <input type="text" class="form-control" value="" id="item_profession" name="item_profession" placeholder="Profession">
+                    <label for="item_profession" class="form-label">વ્યવસાય</label>
+                    <input type="text" class="form-control" value="" id="item_profession" name="item_profession" placeholder="વ્યવસાય">
                 </div>
                 <div class="col-12 col-md-6 col-lg-4 mb-3">
-                    <label for="item_blood_group" class="form-label">Blood Group</label>
+                    <label for="item_blood_group" class="form-label">બ્લડ ગ્રુપ</label>
                     <select class="form-select" id="item_blood_group" name="item_blood_group">
-                        <option value="">-- Select Blood Group --</option>
+                        <option value="">-- બ્લડ ગ્રુપ પસંદ કરો --</option>
                         <option value="A+">A+</option>
                         <option value="A-">A-</option>
                         <option value="B+">B+</option>
@@ -132,16 +133,16 @@
                     </select>
                 </div>
                 <div class="col-12 col-md-6 col-lg-4 mb-3">
-                    <label for="item_address" class="form-label">Address</label>
-                    <textarea class="form-control" id="item_address" name="item_address" placeholder="Address" rows="3"></textarea>
+                    <label for="item_address" class="form-label">સરનામું</label>
+                    <textarea class="form-control" id="item_address" name="item_address" placeholder="સરનામું" rows="3"></textarea>
                 </div>
                 <div class="col-12 col-md-6 col-lg-4 mb-3">
-                    <label for="item_description" class="form-label">Description</label>
-                    <textarea class="form-control" id="item_description" name="item_description" placeholder="Description" rows="3"></textarea>
+                    <label for="item_description" class="form-label">વર્ણન</label>
+                    <textarea class="form-control" id="item_description" name="item_description" placeholder="વર્ણન" rows="3"></textarea>
                 </div>
                 <div class="mb-3">
-                    <button type="button" class="btn btn-primary" onclick="store_item()">Save</button>
-                    <a href="user/member?id=<?php echo $branch_id; ?>&token=<?php echo $branch_token ?>" class="btn btn-danger">Back</a>
+                    <button type="button" class="btn btn-primary" onclick="store_item()">સાચવો</button>
+                    <a href="user/member?id=<?php echo $branch_id; ?>&token=<?php echo $branch_token ?>" class="btn btn-danger">પાછળ</a>
                 </div>
             </form>
         </div>
@@ -180,13 +181,11 @@
     function edit_item(id, branch_id, father_id, name, last_name, relationship, mobile_no, email, gender, profile_image, dob, study, marital_status, spouse, marriage_date, divorce_date, profession, blood_group, address, description) {
 
         if (item_id != 0) {
-            $('#ItemOffcanvasTitle').html('Edit Family Member');
             $('#item_id').val(id);
             $('#item_branch_id').val(branch_id);
             // console.log(branch_id, father_id);
             fetch_father(branch_id, father_id);
             $('#item_name').val(name);
-            $('#item_last_name').val(last_name);
             $('#item_relationship').val(relationship);
             $('#item_mobile_no').val(mobile_no);
             $('#item_email').val(email);
@@ -202,7 +201,6 @@
             $('#item_address').val(address);
             $('#item_description').val(description);
         } else {
-            $('#ItemOffcanvasTitle').html('Add Family Member');
             $('#add_item_form').find('input, textarea, select').val('');
             $('#item_id').val("0");
         }
@@ -258,9 +256,12 @@
             try {
                 let resp = JSON.parse(response);
                 if (resp.statuscode == "TXN") {
-                    window.location.href = base_url + "user/member?id=<?php echo $branch_id; ?>&token=<?php echo $branch_token ?>";
-                    // fetch_items(<?php echo $member_id; ?>);
+                    toastify(resp.statuscode, resp.message, 2000);
+                    setTimeout(function() {
+                        window.location.href = base_url + "user/member?id=<?php echo $branch_id; ?>&token=<?php echo $branch_token ?>";
+                    }, 100);
                 } else {
+                    toastify(resp.statuscode, resp.message, 2000);
                     var message_html = `
                     <div class="alert alert-subtle-danger alert-dismissible fade show" role="alert">
                         ${resp.message}
@@ -270,10 +271,12 @@
                 }
             } catch (err) {
                 console.error('internal server error', err);
+                toastify('ERR', 'internal server error', 2000);
             }
 
         }).catch((error) => {
-            console.error('Error:', error);
+            console.error('Error:' + error);
+            toastify('ERR', 'Error:' + error, 2000);
         });
     }
 
@@ -288,7 +291,7 @@
                     let item_options = "";
                     resp.data.forEach((item) => {
                         if (branch_id != "" && branch_id == item.branch_id) {
-                            item_options += `<option value="${item.branch_id}">${item.branch_name} - ${item.founder_name}</option>`;
+                            item_options += `<option value="${item.branch_id}">${item.branch_name} ${(item.founder_name != "") ? " - "+item.founder_name : ""}</option>`;
                         }
                         // item_options += `<option value="${item.branch_id}">${item.branch_name} - ${item.founder_name}</option>`;
                     });
@@ -316,13 +319,13 @@
             try {
                 let resp = JSON.parse(response);
                 if (resp.status === 1 && resp.data.length > 0) {
-                    let item_options = `<option value="">-- Select Father --</option>`;
+                    let item_options = `<option value="">-- પિતાનું નામ પસંદ કરો --</option>`;
                     resp.data.forEach((item) => {
-                        console.log(father_id, item.father_id);
+                        // console.log(father_id, item.father_id);
                         if (father_id != "" && father_id == item.father_id) {
-                            item_options += `<option value="${item.father_id}" selected>${item.name} ${item.father_name != 'unknown' ? item.father_name : ''} ${item.last_name}</option>`;
+                            item_options += `<option value="${item.father_id}" selected>${item.name} ${item.father_name != null ? item.father_name : ''} ${item.last_name}</option>`;
                         } else {
-                            item_options += `<option value="${item.father_id}">${item.name} ${item.father_name != 'unknown' ? item.father_name : ''} ${item.last_name}</option>`;
+                            item_options += `<option value="${item.father_id}">${item.name} ${item.father_name != null ? item.father_name : ''} ${item.last_name}</option>`;
                         }
 
                     });
@@ -382,10 +385,11 @@
                 $('#pagination').html(resp.pagination);
             } catch (err) {
                 console.error('internal server error', err);
+                toastify('ERR', 'internal server error', 2000);
             }
-
         }).catch((error) => {
-            console.error('Error:', error);
+            console.error('Error:' + error);
+            toastify('ERR', 'Error:' + error, 2000);
         });
     }
 

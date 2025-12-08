@@ -202,15 +202,21 @@
             success: function(response) {
                 var resp = JSON.parse(response);
                 if (resp.statuscode == "TXN") {
-                    location.reload();
+                    toastify(resp.statuscode, resp.message, 2000);
+                    setTimeout(function() {
+                        location.reload();
+                    }, 2000);
                 } else if (resp.statuscode == "ERR") {
+                    toastify(resp.statuscode, resp.message, 2000);
                     console.err(response);
                 } else {
+                    toastify('ERR', 'Undefiend statuscode', 2000);
                     console.err(response);
                 }
 
             },
             error: function() {
+                toastify('ERR', 'Error in AJAX', 2000);
                 console.log("Error in AJAX");
             }
         });
