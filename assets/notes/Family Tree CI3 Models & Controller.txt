@@ -1,0 +1,281 @@
+<?php
+// ============================================
+// APPLICATION/MODELS/Family_member_model.php
+// ============================================
+
+class Family_member_model extends CI_Model {
+    
+    private $table = 'family_members';
+    
+    public function __construct() {
+        parent::__construct();
+    }
+    
+    // Get member by ID with complete info
+    public function get_member($id) {
+        $query = $this->db->get_where($this->table, array('id' => $id));
+        return $query->row_array();
+    }
+    
+    // Get all children of a member
+    public function get_children($father_id) {
+        $this->db->where('father_id', $father_id);
+        $query = $this->db->get($this->table);
+        return $query->result_array();
+    }
+    
+    // Get parents of a member
+    public function get_parents($id) {
+        $member = $this->get_member($id);
+        $parents = array();
+        
+        if ($member['father_id']) {
+            $parents['father'] = $this->get_member($member['father_id']);
+        }
+        if ($member['mother_id']) {
+            $parents['mother'] = $this->get_member($member['mother_id']);
+        }
+        
+        return $parents;
+    }
+    
+    // Add new family member
+    public function add_member($data) {
+        $insert_data = array(
+            'name' => $data['name'],
+            'father_id' => $data['father_id'] ?? NULL,
+            'mother_id' => $data['mother_id'] ?? NULL,
+            'gender' => $data['gender'],
+            'date_of_birth' => $data['dob'] ?? NULL,
+            'phone' => $data['phone'] ?? NULL,
+            'email' => $data['email'] ?? NULL,
+            'occupation' => $data['occupation'] ?? NULL
+        );
+        
+        $this->db->insert($this->table, $insert_data);
+        return $this->db->insert_id();
+    }
+    
+    // Update member
+    public function update_member($id, $data) {
+        $update_data = array(
+            'name' => $data['name'],
+            'father_id' => $data['father_id'] ?? NULL,
+            'mother_id' => $data['mother_id'] ?? NULL,
+            'gender' => $data['gender'],
+            'date_of_birth' => $data['dob'] ?? NULL,
+            'phone' => $data['phone'] ?? NULL,
+            'email' => $data['email'] ?? NULL,
+            'occupation' => $data['occupation'] ?? NULL
+        );
+        
+        return $this->db->update($this->table, $update_data, array('id' => $id));
+    }
+    
+    // Get full lineage/branch (recursive)
+    public function get_full_lineage($member_id, $direction = 'down') {
+        if ($direction === 'down') {
+            return $this->get_descendants($member_id);
+        } else {
+            return $this->get_ancestors($member_id);
+        }
+    }
+    
+    // Get all descendants recursively
+    private function get_descendants($member_id) {
+        $member = $this->get_member($member_id);
+        $descendants = array($member);
+        
+        $children = $this->get_children($member_id);
+        
+        foreach ($children as $child) {
+            $child_descendants = $this->get_descendants($child['id']);
+            $descendants = array_merge($descendants, $child_descendants);
+        }
+        
+        return $descendants;
+    }
+    
+    // Get all ancestors recursively
+    private function get_ancestors($member_id) {
+        $member = $this->get_member($member_id);
+        $ancestors = array($member);
+        
+        if ($member['father_id']) {
+            $father_ancestors = $this->get_ancestors($member['father_id']);
+            $ancestors = array_merge($father_ancestors, $ancestors);
+        }
+        
+        return $ancestors;
+    }
+    
+    // Get siblings
+    public function get_siblings($member_id) {
+        $member = $this->get_member($member_id);
+        
+        if (!$member['father_id']) {
+            return array();
+        }
+        
+        $this->db->where('father_id', $member['father_id']);
+        $this->db->where('id !=', $member_id);
+        $query = $this->db->get($this->table);
+        return $query->result_array();
+    }
+}
+
+// ============================================
+// APPLICATION/MODELS/Family_branch_model.php
+// ============================================
+
+class Family_branch_model extends CI_Model {
+    
+    public function __construct() {
+        parent::__construct();
+    }
+    
+    // Create new branch
+    public function create_branch($branch_name, $founder_id, $description = NULL) {
+        $data = array(
+            'branch_name' => $branch_name,
+            'founder_id' => $founder_id,
+            'description' => $description
+        );
+        
+        $this->db->insert('family_branches', $data);
+        return $this->db->insert_id();
+    }
+    
+    // Get branch with all members organized by generation
+    public function get_branch_with_members($branch_id) {
+        $this->db->select('fb.*, fm.name as founder_name');
+        $this->db->from('family_branches fb');
+        $this->db->join('family_members fm', 'fb.founder_id = fm.id');
+        $this->db->where('fb.id', $branch_id);
+        $branch = $this->db->get()->row_array();
+        
+        if ($branch) {
+            $this->db->select('bm.*, fm.name, fm.gender, fm.occupation');
+            $this->db->from('branch_members bm');
+            $this->db->join('family_members fm', 'bm.member_id = fm.id');
+            $this->db->where('bm.branch_id', $branch_id);
+            $this->db->order_by('bm.generation_level', 'ASC');
+            $branch['members'] = $this->db->get()->result_array();
+        }
+        
+        return $branch;
+    }
+    
+    // Add member to branch
+    public function add_member_to_branch($branch_id, $member_id, $generation_level) {
+        $data = array(
+            'branch_id' => $branch_id,
+            'member_id' => $member_id,
+            'generation_level' => $generation_level
+        );
+        
+        return $this->db->insert('branch_members', $data);
+    }
+}
+
+// ============================================
+// APPLICATION/CONTROLLERS/Familytree.php
+// ============================================
+
+class Familytree extends CI_Controller {
+    
+    public function __construct() {
+        parent::__construct();
+        $this->load->model('Family_member_model');
+        $this->load->model('Family_branch_model');
+    }
+    
+    // View complete branch
+    public function view_branch($branch_id) {
+        $branch = $this->Family_branch_model->get_branch_with_members($branch_id);
+        
+        // Organize members by generation
+        $generations = array();
+        foreach ($branch['members'] as $member) {
+            $gen = $member['generation_level'];
+            if (!isset($generations[$gen])) {
+                $generations[$gen] = array();
+            }
+            $generations[$gen][] = $member;
+        }
+        
+        $data['branch'] = $branch;
+        $data['generations'] = $generations;
+        
+        $this->load->view('familytree/view_branch', $data);
+    }
+    
+    // Add new member
+    public function add_member() {
+        if ($this->input->post()) {
+            $member_data = array(
+                'name' => $this->input->post('name'),
+                'father_id' => $this->input->post('father_id'),
+                'mother_id' => $this->input->post('mother_id'),
+                'gender' => $this->input->post('gender'),
+                'dob' => $this->input->post('dob'),
+                'phone' => $this->input->post('phone'),
+                'email' => $this->input->post('email'),
+                'occupation' => $this->input->post('occupation')
+            );
+            
+            $member_id = $this->Family_member_model->add_member($member_data);
+            
+            // Add to branch if specified
+            if ($this->input->post('branch_id')) {
+                $generation = $this->input->post('generation');
+                $this->Family_branch_model->add_member_to_branch(
+                    $this->input->post('branch_id'),
+                    $member_id,
+                    $generation
+                );
+            }
+            
+            redirect('familytree/view_member/' . $member_id);
+        }
+        
+        $data['fathers'] = $this->Family_member_model->get_all_males();
+        $this->load->view('familytree/add_member', $data);
+    }
+    
+    // View member details and their lineage
+    public function view_member($member_id) {
+        $member = $this->Family_member_model->get_member($member_id);
+        $parents = $this->Family_member_model->get_parents($member_id);
+        $children = $this->Family_member_model->get_children($member_id);
+        $siblings = $this->Family_member_model->get_siblings($member_id);
+        
+        $data['member'] = $member;
+        $data['parents'] = $parents;
+        $data['children'] = $children;
+        $data['siblings'] = $siblings;
+        
+        $this->load->view('familytree/view_member', $data);
+    }
+    
+    // View full lineage (ancestors and descendants)
+    public function view_lineage($member_id) {
+        $ancestors = $this->Family_member_model->get_full_lineage($member_id, 'up');
+        $descendants = $this->Family_member_model->get_full_lineage($member_id, 'down');
+        
+        $data['ancestors'] = $ancestors;
+        $data['descendants'] = $descendants;
+        
+        $this->load->view('familytree/view_lineage', $data);
+    }
+    
+    // Search member
+    public function search() {
+        if ($this->input->get('q')) {
+            $query = $this->input->get('q');
+            $results = $this->Family_member_model->search($query);
+            
+            echo json_encode($results);
+        }
+    }
+}

@@ -1,0 +1,20 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /blog/
+
+    # Redirect index.php requests to root
+    RewriteCond %{THE_REQUEST} ^[A-Z]{3,}\s/+index\.php [NC]
+    RewriteRule ^index\.php(?:/(.*))?$ /$1 [R=301,NC,L]
+
+    # If the requested resource doesn't exist
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+
+    # Redirect all other requests to index.php
+    RewriteRule ^(.*)$ index.php/$1 [L]
+</IfModule>
+
+# For security
+<IfModule mod_php7.c>
+    php_value session.save_path "/var/cpanel/php/sessions/ea-php74"
+</IfModule>

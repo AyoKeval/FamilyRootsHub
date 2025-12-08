@@ -1,0 +1,165 @@
+-- ============================================
+-- FAMILY TREE DATABASE SCHEMA
+-- ============================================
+
+-- 1. MAIN FAMILY MEMBERS TABLE
+CREATE TABLE tbl_family_members (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    user_id INT NULL,
+    name VARCHAR(100) NOT NULL,
+    father_id INT NULL,
+    mother_id INT NULL,
+    gender ENUM('male', 'female', 'other') NOT NULL,
+    date_of_birth DATE NULL,
+    date_of_death DATE NULL,
+    is_alive BOOLEAN DEFAULT TRUE,
+    phone VARCHAR(20) NULL,
+    email VARCHAR(100) NULL,
+    address TEXT NULL,
+    occupation VARCHAR(100) NULL,
+    profile_image VARCHAR(255) NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (father_id) REFERENCES family_members(id) ON DELETE SET NULL,
+    FOREIGN KEY (mother_id) REFERENCES family_members(id) ON DELETE SET NULL,
+    INDEX idx_father (father_id),
+    INDEX idx_mother (mother_id),
+    INDEX idx_name (name)
+);
+
+-- 2. RELATIONSHIPS TABLE (for marriage and other relations)
+CREATE TABLE tbl_family_relationships (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    person1_id INT NOT NULL,
+    person2_id INT NOT NULL,
+    relationship_type ENUM('spouse', 'sibling', 'cousin', 'other') NOT NULL,
+    marriage_date DATE NULL,
+    divorce_date DATE NULL,
+    is_active BOOLEAN DEFAULT TRUE,
+    notes TEXT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (person1_id) REFERENCES family_members(id) ON DELETE CASCADE,
+    FOREIGN KEY (person2_id) REFERENCES family_members(id) ON DELETE CASCADE,
+    UNIQUE KEY unique_relationship (person1_id, person2_id),
+    INDEX idx_type (relationship_type)
+);
+
+-- 3. FAMILY BRANCHES TABLE (for tracking main lineage branches)
+CREATE TABLE tbl_family_branches (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    branch_name VARCHAR(100) NOT NULL,
+    founder_id INT NOT NULL,
+    description TEXT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (founder_id) REFERENCES family_members(id) ON DELETE CASCADE,
+    UNIQUE KEY unique_branch_name (branch_name)
+);
+
+-- 4. BRANCH MEMBERS TABLE (to track which members belong to which branch)
+CREATE TABLE tbl_branch_members (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    branch_id INT NOT NULL,
+    member_id INT NOT NULL,
+    generation_level INT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (branch_id) REFERENCES family_branches(id) ON DELETE CASCADE,
+    FOREIGN KEY (member_id) REFERENCES family_members(id) ON DELETE CASCADE,
+    UNIQUE KEY unique_branch_member (branch_id, member_id),
+    INDEX idx_generation (generation_level)
+);
+
+-- 5. GENERATION LEVELS TABLE (for tracking each generation in a branch)
+CREATE TABLE tbl_generations (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    branch_id INT NOT NULL,
+    generation_number INT NOT NULL,
+    generation_name VARCHAR(100) NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (branch_id) REFERENCES family_branches(id) ON DELETE CASCADE,
+    UNIQUE KEY unique_branch_gen (branch_id, generation_number)
+);
+
+-- ============================================
+-- EXAMPLE DATA FOR YOUR BRANCH
+-- ============================================
+
+-- Gen 1: HADA (Root/Oldest ancestor)
+INSERT INTO family_members (name, gender, is_alive, occupation) 
+VALUES ('Hada', 'male', 0, 'Ancestor');
+SET @hada_id = LAST_INSERT_ID();
+
+-- Gen 2: PACHAN (son of Hada)
+INSERT INTO family_members (name, father_id, gender, is_alive, occupation) 
+VALUES ('Pachan', @hada_id, 'male', 0, 'Ancestor');
+SET @pachan_id = LAST_INSERT_ID();
+
+-- Gen 3: LAKHA (son of Pachan)
+INSERT INTO family_members (name, father_id, gender, is_alive, occupation) 
+VALUES ('Lakha', @pachan_id, 'male', 0, 'Ancestor');
+SET @lakha_id = LAST_INSERT_ID();
+
+-- Gen 4: KAMA (son of Lakha)
+INSERT INTO family_members (name, father_id, gender, is_alive, occupation) 
+VALUES ('Kama', @lakha_id, 'male', 0, 'Ancestor');
+SET @kama_id = LAST_INSERT_ID();
+
+-- Gen 5: SUNDAR (son of Kama)
+INSERT INTO family_members (name, father_id, gender, is_alive, occupation) 
+VALUES ('Sundar', @kama_id, 'male', 0, 'Farmer');
+SET @sundar_id = LAST_INSERT_ID();
+
+-- Gen 6: CHHAGAN (son of Sundar)
+INSERT INTO family_members (name, father_id, gender, is_alive, occupation) 
+VALUES ('Chhagan', @sundar_id, 'male', 0, 'Business');
+SET @chhagan_id = LAST_INSERT_ID();
+
+-- Gen 7: JEMA (son of Chhagan) - HAS 3 SONS
+INSERT INTO family_members (name, father_id, gender, is_alive, occupation) 
+VALUES ('Jema', @chhagan_id, 'male', 0, 'Trade');
+SET @jema_id = LAST_INSERT_ID();
+
+-- Gen 8: JEMA's 3 SONS (Brothers - Girdhar, Arvind, Bhagvan)
+-- First Son: GIRDHAR
+INSERT INTO family_members (name, father_id, gender, is_alive, occupation) 
+VALUES ('Girdhar', @jema_id, 'male', 0, 'Agriculture');
+SET @girdhar_id = LAST_INSERT_ID();
+
+-- Second Son: Arvind (Jema's 2nd son - example)
+INSERT INTO family_members (name, father_id, gender, is_alive, occupation) 
+VALUES ('Arvind', @jema_id, 'male', 1, 'Business');
+SET @arvind_id = LAST_INSERT_ID();
+
+-- Third Son: Bhagvan (Jema's 3rd son - example)
+INSERT INTO family_members (name, father_id, gender, is_alive, occupation) 
+VALUES ('Bhagvan', @jema_id, 'male', 0, 'Service');
+SET @bhagvan_id = LAST_INSERT_ID();
+
+-- Gen 9: YOGESHBHAI (YOUR FATHER - son of Girdhar)
+INSERT INTO family_members (name, father_id, gender, is_alive, occupation, phone, email) 
+VALUES ('Yogeshbhai', @girdhar_id, 'male', 1, 'Business', '+91 9876543210', 'yogesh@example.com');
+SET @yogeshbhai_id = LAST_INSERT_ID();
+
+-- Gen 10: KEVAL (YOU - son of Yogeshbhai)
+INSERT INTO family_members (name, father_id, gender, is_alive, date_of_birth, occupation, phone, email) 
+VALUES ('Keval', @yogeshbhai_id, 'male', 1, '1995-01-15', 'Software Developer', '+91 9123456789', 'keval@example.com');
+SET @keval_id = LAST_INSERT_ID();
+
+-- Create Main Branch (Hada's lineage)
+INSERT INTO family_branches (branch_name, founder_id, description)
+VALUES ('Hada Main Branch', @hada_id, 'Primary family lineage starting from Hada - Root Ancestor');
+SET @branch_id = LAST_INSERT_ID();
+
+-- Assign all members to branch with correct generation levels
+INSERT INTO branch_members (branch_id, member_id, generation_level) VALUES
+(@branch_id, @hada_id, 1),
+(@branch_id, @pachan_id, 2),
+(@branch_id, @lakha_id, 3),
+(@branch_id, @kama_id, 4),
+(@branch_id, @sundar_id, 5),
+(@branch_id, @chhagan_id, 6),
+(@branch_id, @jema_id, 7),
+(@branch_id, @girdhar_id, 8),
+(@branch_id, @arvind_id, 8),  -- Same generation as Girdhar (brothers)
+(@branch_id, @bhagvan_id, 8),  -- Same generation as Girdhar (brothers)
+(@branch_id, @yogeshbhai_id, 9),
+(@branch_id, @keval_id, 10);
