@@ -39,6 +39,7 @@
                     }  ?></h4>
                 <a href="user/member?id=<?php echo $branch_id; ?>&token=<?php echo $branch_token ?>" class="btn btn-danger">પાછળ</a>
             </div>
+            <div>નોંધ : આ બધી મહીતીઓ ફરજિયાત છે. : <span class="text-danger">નામ, સંબંધ, જાતિ</span></div>
         </div>
         <div class="card-body">
             <div id="message_box"></div>
@@ -55,12 +56,17 @@
                     </select>
                 </div>
                 <div class="col-12 col-md-12 col-lg-4 mb-3">
-                    <label for="item_name" class="form-label">નામ <span class="text-denger">*</span></label>
+                    <label for="item_name" class="form-label">નામ <span class="text-danger">*</span></label>
                     <input type="text" class="form-control" value="" id="item_name" name="item_name" placeholder="નામ">
                 </div>
                 <div class="col-12 col-md-6 col-lg-4 mb-3">
-                    <label for="item_relationship" class="form-label">સંબંધ <span class="text-denger">*</span></label>
-                    <input type="text" class="form-control" value="" id="item_relationship" name="item_relationship" placeholder="સંબંધ">
+                    <label for="item_relationship" class="form-label">સંબંધ <span class="text-danger">*</span></label>
+                    <select class="form-select" id="item_relationship" name="item_relationship">
+                        <option value="">-- સંબંધ પસંદ કરો --</option>
+                        <option value="પોતે">પોતે</option>
+                        <option value="પુત્ર">પુત્ર</option>
+                        <option value="પુત્રી">પુત્રી</option>
+                    </select>
                 </div>
                 <div class="col-12 col-md-6 col-lg-4 mb-3">
                     <label for="item_mobile_no" class="form-label">મોબાઈલ નંબર</label>
@@ -71,7 +77,7 @@
                     <input type="email" class="form-control" value="" id="item_email" name="item_email" placeholder="ઈમેલ">
                 </div>
                 <div class="col-12 col-md-6 col-lg-4 mb-3">
-                    <label for="item_gender" class="form-label">જાતિ</label>
+                    <label for="item_gender" class="form-label">જાતિ <span class="text-danger">*</span></label>
                     <select class="form-select" id="item_gender" name="item_gender">
                         <option value="">-- જાતિ પસંદ કરો --</option>
                         <option value="female">સ્ત્રી</option>
@@ -247,7 +253,7 @@
         formData.append('image', imageFile);
 
         $.ajax({
-            url: base_url + 'member/store',
+            url: base_url + 'user/member/store',
             method: "POST",
             data: formData,
             processData: false,
@@ -323,9 +329,9 @@
                     resp.data.forEach((item) => {
                         // console.log(father_id, item.father_id);
                         if (father_id != "" && father_id == item.father_id) {
-                            item_options += `<option value="${item.father_id}" selected>${item.name} ${item.father_name != null ? item.father_name : ''} ${item.last_name}</option>`;
+                            item_options += `<option value="${item.father_id}" selected>${item.name} ${item.father_name ?? ''} ${item.last_name}</option>`;
                         } else {
-                            item_options += `<option value="${item.father_id}">${item.name} ${item.father_name != null ? item.father_name : ''} ${item.last_name}</option>`;
+                            item_options += `<option value="${item.father_id}">${item.name} ${item.father_name ?? ''} ${item.last_name}</option>`;
                         }
 
                     });

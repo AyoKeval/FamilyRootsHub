@@ -21,7 +21,6 @@ class Welcome extends MY_Controller
 	 */
 	public function index()
 	{
-		$this->view_data['pageTitle'] = "Welcome to CI3 Setup";
-		$this->template->load('templates/header', 'welcome_message', $this->view_data);
+		redirect('errors/page_missing');
 	}
 }

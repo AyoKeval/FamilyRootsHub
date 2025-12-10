@@ -3,11 +3,8 @@
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap">
         <h2 class="mb-0">All Family Branches</h2>
         <div class="d-flex gap-2">
-            <a class="btn btn-success" onclick="item_edit('0', '', '', '')">
+            <a class="btn btn-success" onclick="item_edit('0', '', '')">
                 <i class="bi bi-plus-lg"></i> Add New Branch
-            </a>
-            <a href="<?php echo base_url('branch/export_excel'); ?>" class="btn btn-primary">
-                <i class="bi bi-file-earmark-excel"></i> Export to Excel
             </a>
         </div>
     </div>
@@ -16,21 +13,6 @@
     <div class="row g-2 mb-3 align-items-center">
         <div class="col-md-6">
             <input type="text" id="searchInput" class="form-control" placeholder="Search by">
-        </div>
-        <div class="col-md-2">
-            <select id="genderFilter" class="form-select">
-                <option value="">All Genders</option>
-                <option value="male">Male</option>
-                <option value="female">Female</option>
-                <option value="other">Other</option>
-            </select>
-        </div>
-        <div class="col-md-2">
-            <select id="statusFilter" class="form-select">
-                <option value="">All Status</option>
-                <option value="alive">Alive</option>
-                <option value="deceased">Deceased</option>
-            </select>
         </div>
         <div class="col-md-2">
             <select id="item_per_page" class="form-select">
@@ -50,7 +32,6 @@
                 <tr>
                     <th>#</th>
                     <th>Title</th>
-                    <th>Founder</th>
                     <th>Description</th>
                     <th>Created At</th>
                     <th>Actions</th>
@@ -63,12 +44,11 @@
                         <tr>
                             <td><?php echo $i++; ?></td>
                             <td><strong><?php echo ucfirst($item['branch_name']); ?></strong></td>
-                            <td><?php echo $item['founder_name'] ?? '-'; ?></td>
                             <td><?php echo $item['description'] ?? '-'; ?></td>
                             <td><?php echo $item['created_at'] ?? '-'; ?></td>
                             <td>
                                 <div class="btn-group" role="group">
-                                    <a onclick="item_edit(<?php echo $item['id'] ?? '-'; ?>, '<?php echo $item['branch_name'] ?? '-'; ?>', '<?php echo $item['founder_id'] ?? '-'; ?>', '<?php echo $item['description'] ?? '-'; ?>')"
+                                    <a onclick="item_edit(<?php echo $item['id'] ?? '-'; ?>, '<?php echo $item['branch_name'] ?? '-'; ?>', '<?php echo $item['description'] ?? '-'; ?>')"
                                         class="btn btn-sm btn-warning text-white" title="Edit">
                                         <span data-feather="edit"></span>
                                     </a>
@@ -77,6 +57,7 @@
                                         title="Delete">
                                         <span data-feather="trash-2"></span>
                                     </a>
+                                    <a class="btn btn-sm btn-primary" target="_block" type="button" href="user/member?id=<?php echo $item['id'] ?? '-'; ?>&token=<?php echo $item['token'] ?? '-'; ?>"><span class="fas fa-share" data-feather=""></span></i></a>
                                 </div>
                             </td>
                         </tr>
@@ -115,12 +96,6 @@
                     <label for="item_name">branch name</label>
                 </div>
                 <div class="form-floating mb-3">
-                    <select class="form-select" id="item_founder" name="item_founder" aria-label="Floating label select example">
-                        <option value="">Select Founder</option>
-                    </select>
-                    <label for="item_founder">founder member</label>
-                </div>
-                <div class="form-floating mb-3">
                     <textarea class="form-control" id="item_description" name="item_description" placeholder="Leave a comment here" style="height: 100px"></textarea>
                     <label for="item_description">Description</label>
                 </div>
@@ -140,31 +115,7 @@
 </script>
 
 <script>
-    function fatch_member_list() {
-        $.ajax({
-            url: base_url + "get_member_list",
-            type: "GET",
-            success: function(response) {
-                var resp = JSON.parse(response);
-                if (resp.statuscode == "TXN") {
-                    var item_founder = $('#item_founder');
-                    item_founder.empty();
-                    item_founder.append('<option value="" selected>Select Founder</option>');
-                    $.each(resp.data, function(index, member) {
-                        item_founder.append('<option value="' + member.id + '">' + member.name + '</option>');
-                    });
-                } else {
-                    console.err(response);
-                }
-            },
-            error: function() {
-                console.log("Error in AJAX");
-            }
-        });
-    }
-    fatch_member_list();
-
-    function item_edit(item_id, item_name, item_founder, item_description) {
+    function item_edit(item_id, item_name, item_description) {
         if (item_id == '0') {
             document.getElementById('offcanvasRightLabel').innerText = "Add New Branch";
         } else {
@@ -173,7 +124,6 @@
 
         document.getElementById('item_id').value = item_id;
         document.getElementById('item_name').value = item_name;
-        document.getElementById('item_founder').value = item_founder;
         document.getElementById('item_description').value = item_description;
 
         const offcanvas = new bootstrap.Offcanvas(offcanvasElement);
@@ -183,7 +133,7 @@
     function item_save() {
         let item_id = document.getElementById('item_id').value;
         let item_name = document.getElementById('item_name').value;
-        let item_founder = document.getElementById('item_founder').value;
+        let item_founder = 0;
         let item_description = document.getElementById('item_description').value;
 
         console.log(item_id, item_name, item_founder, item_description);

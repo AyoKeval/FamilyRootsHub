@@ -65,17 +65,17 @@
                 <table class="table table-bordered">
                     <thead style="white-space: nowrap;">
                         <tr class="table-dark">
-                            <th class="fw-bold">Action</th>
-                            <th class="fw-bold">Id</th>
-                            <th class="fw-bold">Name</th>
-                            <th class="fw-bold">Relationship</th>
-                            <th class="fw-bold">Date Of Birth</th>
-                            <th class="fw-bold">Age</th>
-                            <th class="fw-bold">Study</th>
-                            <th class="fw-bold">Marital status</th>
-                            <th class="fw-bold">Profession</th>
-                            <th class="fw-bold">Blood Group</th>
-                            <th class="fw-bold">Address</th>
+                            <th class="fw-bold">ક્રિયા</th>
+                            <th class="fw-bold">આઈડી</th>
+                            <th class="fw-bold">નામ</th>
+                            <th class="fw-bold">સંબંધ</th>
+                            <th class="fw-bold">જન્મ તારીખ</th>
+                            <th class="fw-bold">ઉંમર</th>
+                            <th class="fw-bold">અભ્યાસ</th>
+                            <th class="fw-bold">વૈવાહિક સ્થિતિ</th>
+                            <th class="fw-bold">વ્યવસાય</th>
+                            <th class="fw-bold">બ્લડ ગ્રુપ</th>
+                            <th class="fw-bold">સરનામું</th>
                         </tr>
                     </thead>
                     <tbody style="white-space: nowrap;" id="item_list">
@@ -124,7 +124,12 @@
                 </div>
                 <div class="mb-3">
                     <label for="item_relationship" class="form-label">Relationship <span class="text-denger">*</span></label>
-                    <input type="text" class="form-control" value="" id="item_relationship" name="item_relationship" placeholder="Relationship">
+                    <select class="form-select" id="item_relationship" name="item_relationship">
+                        <option value="">-- સંબંધ પસંદ કરો --</option>
+                        <option value="પોતે">પોતે</option>
+                        <option value="પુત્ર">પુત્ર</option>
+                        <option value="પુત્રી">પુત્રી</option>
+                    </select>
                 </div>
                 <div class="mb-3">
                     <label for="item_mobile_no" class="form-label">Mobile No</label>
@@ -611,18 +616,15 @@
                 }
 
                 let age = item.is_alive === 'yes' ? calculateAge(item.dob) : (item.dod ? 'Dead' : '-');
-
                 var row = `<tr>
                     <td>
-                        <a class="text-primary" type="button" onclick="edit_item(${item.id},'${item.branch_id}','${item.father_id}','${item.name}','${item.last_name}','${item.relationship}','${item.mobile_no}','${item.email}','${item.gender}','${item.profile_image}','${item.dod}','${item.study}','${item.marital_status}','${item.spouse}','${item.marriage_date}','${item.divorce_date}','${item.profession}','${item.blood_group}','${item.address}','${item.description}')"><span class="fas fa-edit" data-feather=""></span></i></a> | 
+                        <a class="text-primary" type="button" onclick="edit_item(${item.id},'${item.branch_id}','${item.father_id}','${item.name}','${item.last_name}','${item.relationship}','${item.mobile_no}','${item.email}','${item.gender}','${item.profile_image}','${item.dob}','${item.study}','${item.marital_status}','${item.spouse}','${item.marriage_date}','${item.divorce_date}','${item.profession}','${item.blood_group}','${item.address}','${item.description}')"><span class="fas fa-edit" data-feather=""></span></i></a> | 
                         <a class="text-primary" type="button" onclick="delete_model(${item.id},'${item.name} ${item.last_name}')"><span class="fas fa-trash" data-feather="trash-2"></span></a>
                     </td>
                     ${isFirstRow ? `
                     <td rowspan="${totalMembers}">
                         <div>કુટુંબ<br /><strong>${branch_id}</strong></div>
                         <div class="profile-name">${founder_name}</div>
-                        <a class="btn btn-primary" target="_block" type="button" href="user/member?id=${branch_id}&token=${branch_token}"><span class="fas fa-share" data-feather=""></span></i> Share</a>
-                        
                     </td>
                     ` : ''}
                     <td>${item.profile_image != "" ? 
@@ -630,7 +632,7 @@
                             ``
                         }
                         <br/>
-                        ${item.name} ${item.last_name}</td>
+                        ${item.name} ${item.father_name ?? ""} ${item.last_name}</td>
                     <td>${item.relationship || '-'}</td>
                     <td>${dob}</td>
                     <td>${age}</td>

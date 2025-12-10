@@ -17,19 +17,24 @@
     }
 
     .profile-img {
-        max-width: 120px;
-        max-height: 150px;
-        margin: 4px 0;
+        max-width: 100px;
+        max-height: 100px;
+        margin: 0 0 4px 0;
         border-radius: 8px;
     }
 
     .highlight-self {
-        background-color: #5a67d845;
+        background-color: #5a67d845 !important;
         transition: background-color 0.5s ease;
     }
 
     .highlight-child {
-        background-color: #4FD1C545;
+        background-color: #4FD1C545 !important;
+        transition: background-color 0.5s ease;
+    }
+
+    .highlight-female {
+        background-color: #fd9bff45;
         transition: background-color 0.5s ease;
     }
 
@@ -55,6 +60,10 @@
 
     .legend-box.child {
         background-color: #4FD1C545;
+    }
+
+    .legend-box.female {
+        background-color: #fd9bff45;
     }
 </style>
 
@@ -103,7 +112,8 @@
         <div class="card-footer text-muted">
             <div class="highlight-legend">
                 <span class="legend-box parent"></span> પિતા
-                <span class="legend-box child"></span> બાળકો
+                <span class="legend-box child"></span> પુત્ર
+                <span class="legend-box female"></span> પુત્રી
             </div>
 
         </div>
@@ -182,7 +192,7 @@
     function delete_item() {
         var delete_item_id = $('#delete_item_id').val();
         $.ajax({
-            url: base_url + 'member/delete?id=' + delete_item_id,
+            url: base_url + 'user/member/delete?id=' + delete_item_id,
             method: "GET",
 
         }).then((response) => {
@@ -231,7 +241,7 @@
                 if (resp.items_row.length != 0) {
                     render_item(resp.items_row);
                 } else {
-                    $('#item_list').html('<tr><th colspan="99"><div class="text-center">No members found. First select filter</div></th></tr>');
+                    $('#item_list').html('<tr><th colspan="99"><div class="text-center">કોઈ કૌટુંબિક ડેટા મળ્યો નથી</div></th></tr>');
                 }
                 $('#pagination').html(resp.pagination);
             } catch (err) {
@@ -249,7 +259,7 @@
 
         $.each(data, function(index, item) {
             var branch_id = item.id;
-            var founder_name = item.founder_name;
+            var branch_name = item.branch_name;
             var founder_image = item.founder_image;
             $.each(item.member_list, function(memberIndex, item) {
                 var isFirstRow = memberIndex === 0;
@@ -276,8 +286,16 @@
                 }
 
                 let age = item.is_alive === 'yes' ? calculateAge(item.dob) : (item.dod ? 'Dead' : '-');
+                var marital_status_arr = {
+                    'single': 'સિંગલ',
+                    'married': 'લગ્ન કર્યા',
+                    'divorced': 'છૂટાછેડા લીધા',
+                    'widowed': 'વિધવા'
+                };
+                let marital_status = marital_status_arr[item.marital_status];
+                let highlight_female = item.relationship == "પુત્રી" ? "highlight-female" : "";
 
-                var row = `<tr data-id="${item.id}" data-child-id="${item.father_id}">
+                var row = `<tr data-id="${item.id}" data-child-id="${item.father_id}" class="${highlight_female}">
                     <td>
                         <a class="text-primary" type="button" href="user/member/add?id=<?php echo $branch_id; ?>&item_id=${item.id}&token=<?php echo $branch_token ?>"><span class="fas fa-edit" data-feather=""></span></i></a> | 
                         <a class="text-primary" type="button" onclick="delete_model(${item.id},'${item.name} ${item.last_name}')"><span class="fas fa-trash" data-feather="trash-2"></span></a>
@@ -285,7 +303,7 @@
                     ${isFirstRow ? `
                     <td>
                         <div>કુટુંબ<br /><strong>${branch_id}</strong></div>
-                        <div class="profile-name">${founder_name}</div>
+                        <div class="profile-name">${branch_name}</div>
                     </td>
                     ` : '<td></td>'}
                     <td>${item.profile_image != "" ? 
@@ -293,12 +311,12 @@
                             ``
                         }
                         <br/>
-                        ${item.name} ${item.last_name}</td>
+                        ${item.name} ${item.father_name ?? ""} ${item.last_name}</td>
                     <td>${item.relationship || '-'}</td>
                     <td>${dob}</td>
                     <td>${age}</td>
                     <td>${item.study || '-'}</td>
-                    <td>${item.marital_status}</td>
+                    <td>${marital_status}<br />${item.spouse != "" ? "👫🏻 "+item.spouse : ""}</td>
                     <td>${item.profession || '-'}</td>
                     <td>${item.blood_group || '-'}</td>
                     <td>

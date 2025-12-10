@@ -38,18 +38,6 @@ class MemberController extends MY_Controller
 				LIMIT ?, ?
 			', [$family_id, $offset, $limit]);
 		} else {
-			// // Get total count without search
-			// $count_query = $this->db->query('SELECT COUNT(*) as total FROM tbl_family_branches');
-			// $_total_records = $count_query->row()->total;
-
-			// // Get all results paginated
-			// $get_item = $this->db->query('SELECT 
-			// 	fb.*, fm.name AS founder_name, fm.profile_image AS founder_image
-			// 	FROM tbl_family_branches fb
-			// 	LEFT JOIN tbl_family_members fm ON fm.id = fb.founder_id
-			// 	LIMIT ?, ?
-			// ', [$offset, $limit]);
-
 			echo json_encode([
 				"total_items" => 0,
 				"total_pages" => 0,
@@ -64,10 +52,8 @@ class MemberController extends MY_Controller
 
 		foreach ($member_list as $key => $member) {
 			$main_member_id = $member['id'];
-			$members_query = $this->db->query('SELECT * FROM tbl_family_members WHERE branch_id=? ORDER BY dob ASC', [$main_member_id]);
-
+			$members_query = $this->db->query('SELECT u.*,f.name AS father_name FROM tbl_family_members u LEFT JOIN tbl_family_members f ON f.id = u.father_id WHERE u.branch_id=? ORDER BY u.dob ASC', [$main_member_id]);
 			// print_r($members_query->result_array());
-
 			$member_list[$key]['member_list'] = $members_query->result_array();
 		}
 		// print_r($member_list);

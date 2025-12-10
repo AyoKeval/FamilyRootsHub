@@ -100,10 +100,8 @@ class MemberController extends MY_Controller
 
 		foreach ($member_list as $key => $member) {
 			$main_member_id = $member['id'];
-			$members_query = $this->db->query('SELECT * FROM tbl_family_members WHERE branch_id=? ORDER BY dob ASC', [$main_member_id]);
-
+			$members_query = $this->db->query('SELECT u.*,f.name AS father_name FROM tbl_family_members u LEFT JOIN tbl_family_members f ON f.id = u.father_id WHERE u.branch_id=? ORDER BY u.dob ASC', [$main_member_id]);
 			// print_r($members_query->result_array());
-
 			$member_list[$key]['member_list'] = $members_query->result_array();
 		}
 		// print_r($member_list);
@@ -183,7 +181,7 @@ class MemberController extends MY_Controller
 	public function store()
 	{
 		$requered_fields = ['id', 'branch_id', 'father_id', 'name', 'last_name', 'relationship', 'mobile_no', 'email', 'gender', 'dob', 'study', 'marital_status', 'spouse', 'marriage_date', 'divorce_date', 'profession', 'blood_group', 'address', 'description', 'image_change'];
-		$not_requered_fields = ['id', 'father_id', 'study', 'marital_status', 'spouse', 'marriage_date', 'divorce_date', 'profession', 'blood_group', 'description'];
+		$not_requered_fields = ['id', 'branch_id', 'father_id', 'last_name', 'mobile_no', 'email', 'dob', 'study', 'marital_status', 'spouse', 'marriage_date', 'divorce_date', 'profession', 'blood_group', 'address', 'description', 'image_change'];
 		$empty_fields = [];
 		$missing_fields = [];
 		$empty2_fields = [];
@@ -192,6 +190,8 @@ class MemberController extends MY_Controller
 			if (!isset($_POST[$field])) {
 				$empty_fields[] = $field;
 				$missing_fields[] = $field;
+
+				continue;
 			}
 			if (empty($_POST[$field]) && !in_array($field, $not_requered_fields)) {
 				$empty_fields[] = $field;
